@@ -1,3 +1,4 @@
+import { getRemoteConfigValue, resolveModels } from "./models.js";
 import { GoogleGenAI } from "@google/genai";
 import { initializeApp } from "firebase-admin/app";
 import { getFirestore, Timestamp } from "firebase-admin/firestore";
@@ -29,8 +30,6 @@ setGlobalOptions({ region: "us-central1", maxInstances: 10 });
 
 const db = getFirestore();
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
-const defaultMealModelName = "gemini-3.5-flash-lite";
-const defaultCorrelationModelName = "gemini-3.8-flash";
 const demoUserUid = process.env.DEMO_USER_UID || "WiIKxxa28abvJzcfpVdmBJ0gmeJ3";
 
 type InputMode = "text" | "voice" | "image";
@@ -157,8 +156,7 @@ type ReanalyzeMealData = {
 };
 
 type PromptConfig = {
-  mealModelName: string;
-  correlationModelName: string;
+  models: ReturnType<typeof resolveModels>;
   mealAnalysisPromptTemplate: string;
   correlationAnalysisPromptTemplate: string;
   audioMealInstruction: string;
@@ -609,7 +607,7 @@ async function interpretMediaMeal(
     const text = await generateJson(
       ai,
       [{ text: prompt }, { inlineData: { mimeType, data: mediaBase64 } }],
-      promptConfig.mealModelName,
+      promptConfig.models[mode],
     );
     const parsed = parseMealAnalysis(text, analysisContext);
 
@@ -655,7 +653,7 @@ async function analyzeMealText(
       analysisContext,
       nutritionContext: options.nutritionContext,
     });
-    const json = await generateJson(ai, [{ text: prompt }], promptConfig.mealModelName);
+    const json = await generateJson(ai, [{ text: prompt }], promptConfig.models.text);
     return parseMealAnalysis(json, analysisContext);
   } catch (error) {
     logger.warn("Gemini meal analysis failed; using heuristic fallback", { error });
@@ -795,7 +793,7 @@ async function addGeminiExplanations(
       statsJson: JSON.stringify(analysis.findings),
     });
     const parsed = parseJsonObject(
-      await generateJson(ai, [{ text: prompt }], config.correlationModelName),
+      await generateJson(ai, [{ text: prompt }], config.models.correlation),
     );
     const explanations = Array.isArray(parsed.explanations) ? parsed.explanations : [];
     return {
@@ -873,7 +871,7 @@ async function analyzeCorrelationsWithGemini(
           text: prompt,
         },
       ],
-      config.correlationModelName,
+      config.models.correlation,
     );
 
     const parsed = parseJsonObject(json);
@@ -905,7 +903,7 @@ async function buildCategoryNormalizationMap(
     const json = await generateJson(
       ai,
       [{ text: prompt }],
-      modelName || defaultCorrelationModelName,
+      modelName || resolveModels().correlation,
     );
     return normalizeCategoryNormalizationMap(parseJsonObject(json), labels);
   } catch (error) {
@@ -1109,7 +1107,7 @@ function collectTagLabels(value: unknown, labels: Set<string>) {
 
 async function generateJson(ai: GoogleGenAI, parts: unknown[], modelName: string) {
   const response = await ai.models.generateContent({
-    model: modelName || defaultMealModelName,
+    model: modelName,
     contents: parts as never,
     config: {
       responseMimeType: "application/json",
@@ -1172,8 +1170,7 @@ let promptConfigCache: { expiresAt: number; values: PromptConfig } | null = null
 
 async function getPromptConfig(): Promise<PromptConfig> {
   const fallback: PromptConfig = {
-    mealModelName: defaultMealModelName,
-    correlationModelName: defaultCorrelationModelName,
+    models: resolveModels(),
     mealAnalysisPromptTemplate: defaultMealAnalysisPromptTemplate,
     correlationAnalysisPromptTemplate: defaultCorrelationAnalysisPromptTemplate,
     audioMealInstruction: "Transcribe this audio meal note, then analyze the meal.",
@@ -1187,11 +1184,7 @@ async function getPromptConfig(): Promise<PromptConfig> {
   try {
     const template = await getRemoteConfig().getTemplate();
     const values: PromptConfig = {
-      mealModelName:
-        getRemoteConfigValue(template.parameters.gemini_model_name) || fallback.mealModelName,
-      correlationModelName:
-        getRemoteConfigValue(template.parameters.correlation_analysis_model_name) ||
-        fallback.correlationModelName,
+      models: resolveModels(template.parameters),
       mealAnalysisPromptTemplate:
         getRemoteConfigValue(template.parameters.meal_analysis_prompt_template) ||
         fallback.mealAnalysisPromptTemplate,
@@ -1212,12 +1205,6 @@ async function getPromptConfig(): Promise<PromptConfig> {
     promptConfigCache = { expiresAt: Date.now() + 60 * 1000, values: fallback };
     return fallback;
   }
-}
-
-function getRemoteConfigValue(parameter: unknown) {
-  if (!parameter || typeof parameter !== "object") return "";
-  const value = (parameter as { defaultValue?: { value?: unknown } }).defaultValue?.value;
-  return typeof value === "string" ? value : "";
 }
 
 const knownIrritantCatalog: IrritantCatalogEntry[] = [

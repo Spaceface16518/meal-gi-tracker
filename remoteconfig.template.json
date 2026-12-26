@@ -3,15 +3,27 @@
   "parameters": {
     "gemini_model_name": {
       "defaultValue": {
-        "value": "gemini-3.5-flash-lite"
+        "value": "gemini-helium"
       },
-      "description": "Gemini model used by Firebase Functions for meal analysis."
+      "description": "Model for text meals and reanalysis of stored meal descriptions."
+    },
+    "image_meal_model_name": {
+      "defaultValue": {
+        "value": "gemini-4-neon"
+      },
+      "description": "Model for meal photos."
+    },
+    "voice_meal_model_name": {
+      "defaultValue": {
+        "value": "gemini-helium"
+      },
+      "description": "Model for voice meal entries."
     },
     "correlation_analysis_model_name": {
       "defaultValue": {
-        "value": "gemini-3.8-flash"
+        "value": "gemini-helium"
       },
-      "description": "Higher-power Gemini model used by occasional correlation analysis runs."
+      "description": "Model for explaining correlation findings."
     },
     "media_meal_audio_instruction": {
       "defaultValue": {
