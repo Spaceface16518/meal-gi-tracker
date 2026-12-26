@@ -822,8 +822,8 @@ The backend uses Gemini through server-side functions. Client apps do not call G
 
 Default model configuration:
 
-- Meal analysis model: `gemini-2.5-flash-lite`.
-- Correlation analysis model: `gemini-3.1-pro-preview`.
+- Meal analysis model: `gemini-3.5-flash-lite`.
+- Correlation analysis model: `gemini-3.8-flash`.
 
 Prompt and model settings can be overridden by Remote Config:
 

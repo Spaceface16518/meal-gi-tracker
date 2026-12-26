@@ -29,8 +29,8 @@ setGlobalOptions({ region: "us-central1", maxInstances: 10 });
 
 const db = getFirestore();
 const geminiApiKey = defineSecret("GEMINI_API_KEY");
-const defaultMealModelName = "gemini-2.5-flash-lite";
-const defaultCorrelationModelName = "gemini-3.1-pro-preview";
+const defaultMealModelName = "gemini-3.5-flash-lite";
+const defaultCorrelationModelName = "gemini-3.8-flash";
 const demoUserUid = process.env.DEMO_USER_UID || "WiIKxxa28abvJzcfpVdmBJ0gmeJ3";
 
 type InputMode = "text" | "voice" | "image";
@@ -1113,7 +1113,6 @@ async function generateJson(ai: GoogleGenAI, parts: unknown[], modelName: string
     contents: parts as never,
     config: {
       responseMimeType: "application/json",
-      temperature: 0.2,
       maxOutputTokens: 4096,
     },
   });

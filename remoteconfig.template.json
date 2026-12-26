@@ -3,13 +3,13 @@
   "parameters": {
     "gemini_model_name": {
       "defaultValue": {
-        "value": "gemini-2.5-flash-lite"
+        "value": "gemini-3.5-flash-lite"
       },
       "description": "Gemini model used by Firebase Functions for meal analysis."
     },
     "correlation_analysis_model_name": {
       "defaultValue": {
-        "value": "gemini-3.1-pro-preview"
+        "value": "gemini-3.8-flash"
       },
       "description": "Higher-power Gemini model used by occasional correlation analysis runs."
     },
