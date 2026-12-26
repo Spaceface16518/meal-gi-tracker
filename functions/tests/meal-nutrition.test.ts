@@ -35,6 +35,9 @@ vi.mock("firebase-admin/remote-config", () => ({
   getRemoteConfig: () => ({
     getTemplate: async () => ({
       parameters: {
+        gemini_model_name: { defaultValue: { value: "test-text" } },
+        image_meal_model_name: { defaultValue: { value: "test-image" } },
+        voice_meal_model_name: { defaultValue: { value: "test-voice" } },
         meal_analysis_prompt_template: {
           defaultValue: { value: "Old prompt with no nutrition schema. {{input}}" },
         },
@@ -100,6 +103,7 @@ describe("meal nutrition integration", () => {
         },
       });
       expect(mocks.add.mock.calls[0][0].analysis.nutrition).toEqual(nutrition);
+      expect(mocks.generate.mock.calls[0][0].model).toBe(`test-${mode}`);
       const prompt = mocks.generate.mock.calls[0][0].contents[0].text;
       expect(prompt).toContain("Old prompt with no nutrition schema");
       expect(prompt).toContain('"proteinGrams"');
@@ -111,14 +115,15 @@ describe("meal nutrition integration", () => {
     mocks.get.mockResolvedValueOnce({
       exists: true,
       data: () => ({
-        inputMode: "text",
-        rawInput: "Beans",
+        inputMode: "image",
+        interpretedText: "Beans",
         portionMultiplier: 0.5,
         mealSize: "small",
       }),
     });
     await reanalyze({ auth: { uid: "test-user" }, data: { mealId: "old-meal" } });
     expect(mocks.update.mock.calls[0][0].analysis.nutrition).toEqual(nutrition);
+    expect(mocks.generate.mock.calls[0][0].model).toBe("test-text");
     expect(mocks.generate.mock.calls[0][0].contents[0].text).toContain('"portionMultiplier":0.5');
   });
 

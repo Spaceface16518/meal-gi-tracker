@@ -820,15 +820,21 @@ All callable functions require authentication.
 
 The backend uses Gemini through server-side functions. Client apps do not call Gemini directly.
 
-Default model configuration:
+Each task reads an independent Remote Config default. Missing or blank values use the corresponding model below.
 
-- Meal analysis model: `gemini-2.5-flash-lite`.
-- Correlation analysis model: `gemini-3.1-pro-preview`.
+| Task | Remote Config parameter | Default |
+| --- | --- | --- |
+| Meal photos | `image_meal_model_name` | `gemini-4-neon` |
+| Voice meals | `voice_meal_model_name` | `gemini-helium` |
+| Text meals and reanalysis | `gemini_model_name` | `gemini-helium` |
+| Correlation explanations | `correlation_analysis_model_name` | `gemini-helium` |
 
-Prompt and model settings can be overridden by Remote Config:
+Reanalysis uses the saved description. The original photo or audio is unavailable.
+The existing `gemini_model_name` setting now applies only to text. Update it and
+`correlation_analysis_model_name` when publishing the template to replace older overrides.
 
-- `gemini_model_name`.
-- `correlation_analysis_model_name`.
+Remote Config also controls these prompts and instructions.
+
 - `meal_analysis_prompt_template`.
 - `correlation_analysis_prompt_template`.
 - `media_meal_audio_instruction`.
@@ -838,12 +844,12 @@ Remote Config behavior:
 
 - Successful Remote Config values are cached in memory for 5 minutes.
 - If Remote Config fetch fails, checked-in defaults are used and cached for 1 minute.
-- Templates use placeholders such as `{{input}}`, `{{mealsJson}}`, `{{eventsJson}}`, `{{sensitivityExplanation}}`, and `{{sensitivityJson}}`.
+- Meal prompts use `{{input}}` and correlation explanations use `{{statsJson}}`.
 
 Gemini generation behavior:
 
 - Requests ask for JSON responses.
-- Temperature is 0.2.
+- Sampling uses the model default.
 - Max output tokens is 4096.
 - JSON responses may be wrapped in a JSON code fence; parsing removes that wrapper.
 

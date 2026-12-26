@@ -3,15 +3,27 @@
   "parameters": {
     "gemini_model_name": {
       "defaultValue": {
-        "value": "gemini-2.5-flash-lite"
+        "value": "gemini-helium"
       },
-      "description": "Gemini model used by Firebase Functions for meal analysis."
+      "description": "Model for text meals and reanalysis of stored meal descriptions."
+    },
+    "image_meal_model_name": {
+      "defaultValue": {
+        "value": "gemini-4-neon"
+      },
+      "description": "Model for meal photos."
+    },
+    "voice_meal_model_name": {
+      "defaultValue": {
+        "value": "gemini-helium"
+      },
+      "description": "Model for voice meal entries."
     },
     "correlation_analysis_model_name": {
       "defaultValue": {
-        "value": "gemini-3.1-pro-preview"
+        "value": "gemini-helium"
       },
-      "description": "Higher-power Gemini model used by occasional correlation analysis runs."
+      "description": "Model for explaining correlation findings."
     },
     "media_meal_audio_instruction": {
       "defaultValue": {
@@ -33,22 +45,9 @@
     },
     "correlation_analysis_prompt_template": {
       "defaultValue": {
-        "value": "Analyze meal irritant correlation with GI events.\n\nReturn only JSON with this shape:\n{\n  \"status\": \"ready\" | \"insufficient_data\",\n  \"summary\": \"brief useful summary\",\n  \"findings\": [\n    {\n      \"irritant\": \"string\",\n      \"confidence\": 0.0,\n      \"direction\": \"possible_trigger\" | \"unlikely_trigger\" | \"insufficient_data\",\n      \"windowHours\": 24,\n      \"evidence\": \"string\",\n      \"suggestedAction\": \"string\"\n    }\n  ],\n  \"dataQualityNotes\": [\"string\"]\n}\n\nUse conservative language. Do not make medical claims. Look for repeated GI events within 2, 6, 12, 24, 48, and 120 hour windows after meals. Use the statistical sensitivity rankings to inform your qualitative analysis, but do not expose raw score values, weighted scores, formulas, or calculation output in the response.\n\nMeals:\n{{mealsJson}}\n\nGI events:\n{{eventsJson}}\n\nStatistical sensitivity explanation:\n{{sensitivityExplanation}}\n\nSensitivity rankings:\n{{sensitivityJson}}"
+        "value": "Explain deterministic meal irritant association statistics in plain language.\n\nReturn only JSON with this shape:\n{\n  \"explanations\": [\n    {\n      \"irritant\": \"string\",\n      \"plainLanguageExplanation\": \"string\"\n    }\n  ]\n}\n\nThe supplied rankings and statistics were computed deterministically. Do not calculate,\ninvent, omit, reorder, or override findings or numbers. Only explain them. Use conservative\nphrases such as \"associated with\", \"possible trigger\", and \"not enough data\". Do not diagnose.\n\nDeterministic ranked statistics:\n{{statsJson}}"
       },
-      "description": "Correlation prompt. Keep {{mealsJson}} and {{eventsJson}} placeholders."
-    }
-  },
-  "parameterGroups": {
-    "ai_prompts": {
-      "description": "Editable prompt templates consumed by Firebase Functions.",
-      "parameters": {
-        "gemini_model_name": {},
-        "correlation_analysis_model_name": {},
-        "media_meal_audio_instruction": {},
-        "media_meal_image_instruction": {},
-        "meal_analysis_prompt_template": {},
-        "correlation_analysis_prompt_template": {}
-      }
+      "description": "Explain the deterministic findings supplied in {{statsJson}}."
     }
   }
 }
